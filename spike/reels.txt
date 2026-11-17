@@ -1,0 +1,22 @@
+# One Instagram reel URL per line (20 total). Lines starting with # are ignored.
+# Mix: tagged reels, caption-only reels, list-style ("Top 5...") reels, and 2+ that name no place.
+https://www.instagram.com/reel/DfzWNtDJ0xz/
+https://www.instagram.com/reel/DfzF34Zvuq-/
+https://www.instagram.com/reel/DfzF0h6B0Rv/
+https://www.instagram.com/reel/DfyxF55yJtH/
+https://www.instagram.com/reel/Dfy9uQ8yfFY/
+https://www.instagram.com/reel/DfrG-iJg_xS/
+https://www.instagram.com/reel/Dft4t3sSEZj/
+https://www.instagram.com/reel/DfuYAZgyvGc/
+https://www.instagram.com/reel/Dfi8oPgMP0U/
+https://www.instagram.com/p/Dfeo-K1G4DS/
+https://www.instagram.com/p/DfcN134k5NH/
+https://www.instagram.com/reel/DfZMvdOvrzL/
+https://www.instagram.com/reel/DdkwupDvh9_/
+https://www.instagram.com/reel/DfcGmQ4vFbb/
+https://www.instagram.com/reel/DfUxyqTzSlw/
+https://www.instagram.com/reel/DfWty-fj3F7/
+https://www.instagram.com/reel/DfMelLCTvAK/
+https://www.instagram.com/reel/DfE3NGxTY8S/
+https://www.instagram.com/reel/De_kAMzJBEU/
+https://www.instagram.com/reel/DdeEChypoem/
