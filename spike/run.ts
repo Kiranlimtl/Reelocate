@@ -1,9 +1,9 @@
 // Spike runner: reels.txt -> scrape -> tag-first Places -> LLM fallback -> Places -> decide -> results.json + table.
 // Usage (from spike/): deno task scrape   |   deno task run
-import { scrape } from "./scrape.ts";
-import { extract } from "./llm.ts";
-import { type GPlace, queryFor, searchPlaces } from "./places.ts";
-import { categoryFor, decide, strongMatches } from "./decide.ts";
+import { scrape } from "../supabase/functions/_shared/scrape.ts";
+import { extract } from "../supabase/functions/_shared/llm.ts";
+import { type GPlace, queryFor, searchPlaces } from "../supabase/functions/_shared/places.ts";
+import { categoryFor, decide, strongMatches } from "../supabase/functions/_shared/decide.ts";
 
 const scrapeOnly = Deno.args.includes("--scrape-only");
 const required = scrapeOnly ? [] : ["LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL", "GOOGLE_PLACES_API_KEY"];

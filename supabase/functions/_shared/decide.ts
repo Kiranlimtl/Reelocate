@@ -54,3 +54,7 @@ export function categoryFor(types: string[]): Category {
   }
   return "Other";
 }
+
+// Reel status from its candidates' decisions (place-extraction spec). Empty never happens: no candidates = no_place_found.
+export const reelOutcome = (decisions: Decision[]): "saved" | "needs_review" =>
+  decisions.every((d) => d.decision === "auto_save") ? "saved" : "needs_review";

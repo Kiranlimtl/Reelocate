@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { categoryFor, decide } from "./decide.ts";
+import { categoryFor, decide, reelOutcome } from "./decide.ts";
 import { parseCandidates } from "./llm.ts";
 import { canonicalise, findLocationTag, parseEmbed } from "./scrape.ts";
 import type { GPlace } from "./places.ts";
@@ -59,4 +59,11 @@ Deno.test("scrape helpers", () => {
     parseEmbed('<div class="Caption"><a class="CaptionUsername" href="#">foodie</a><br/>Best &amp; cheap<br/>#sg<div class="CaptionComments">'),
     { author: "foodie", caption: "Best & cheap\n#sg" },
   );
+});
+
+Deno.test("reelOutcome: all auto -> saved, any review -> needs_review", () => {
+  const auto = decide("A", 0.9, [p("A")]), review = decide("B", 0.5, [p("B")]);
+  assertEquals(reelOutcome([auto, auto]), "saved");
+  assertEquals(reelOutcome([auto, review, auto]), "needs_review");
+  assertEquals(reelOutcome([review, review]), "needs_review");
 });

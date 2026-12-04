@@ -2,6 +2,6 @@
   "tasks": {
     "run": "deno run --env-file=.env --allow-net --allow-read --allow-write --allow-env run.ts",
     "scrape": "deno run --env-file=.env --allow-net --allow-read --allow-env run.ts --scrape-only",
-    "test": "deno test"
+    "test": "deno test ../supabase/functions/_shared"
   }
 }

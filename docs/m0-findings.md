@@ -15,7 +15,7 @@ Nov 17, 2026. **Verdict: GO.** Scraping works, all 15 auto-saved places were che
 
 - **The location tag is exposed on 0/20.** Either these reels have none or the crawler page leaves it out. In practice the "tag first" path (story B1) is dead, and every reel goes through the LLM. That's fine, because the LLM is free, and most captions name the place in a 📍 line or include an address.
 - **Terms of service:** posing as the crawler goes against Instagram's terms. You approved it for personal use. Revisit this before any public launch (MVP spec, Risks).
-- **Still untested:** whether the same request works from Supabase's cloud IPs. This is the first thing to check in `m1-backend-pipeline`.
+- **Still untested:** nothing for scraping. Checked 2026-12-04 from Supabase Edge Functions (Tokyo, `ap-northeast-1`): 5/5 of the first `spike/reels.txt` reels returned a caption (1 via page, 4 via embed), with the same crawler UA. Throwaway `scrape-check` function deleted afterwards.
 
 ## APIs
 

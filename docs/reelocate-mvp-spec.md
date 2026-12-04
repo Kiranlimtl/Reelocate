@@ -18,7 +18,7 @@ Reelocate turns saved Instagram reels into pins on a map, so you can open the ap
 - Automatic location extraction with a confidence check, plus a Needs Review inbox for unsure results
 - Map centred on your location, default radius 1 km and adjustable, plus city search
 - Category filters (Food, Drinks/Café, Activities, Sights, Shopping, Other) and visited / want-to-go
-- Place detail with name, category, Google star rating, a "View on Instagram" link and Directions
+- Place detail with name, category, Google star rating, a Google Maps icon, an Instagram icon and Directions
 
 **Not in the MVP:** TikTok and other platforms, video-frame analysis, proximity notifications, notes or photos, sharing or social features, custom tags, a public store launch.
 
@@ -77,7 +77,7 @@ Twenty-three stories in six epics. P0 = needed for the MVP to be usable, P1 = MV
 | ID | As a user, I want to… | Acceptance criteria | Priority |
 | --- | --- | --- | --- |
 | F1 | see what a place is when I tap its pin | A sheet shows name, category, Google ★ rating (e.g. ★ 4.5), address and distance | P0 |
-| F2 | rewatch the reel that saved it | A "View on Instagram" link button per attached reel opens it in the Instagram app | P0 |
+| F2 | jump to the place on Google Maps or back to the reel | Two icon buttons: a Google Maps icon opens the place's Google Maps page (built from its Google place ID, no extra API call); an Instagram icon opens the reel that saved it in the Instagram app (the most recent one if several reels saved it) | P0 |
 | F3 | get directions | A Directions button opens Google Maps or Apple Maps with the place set as destination | P0 |
 | F4 | mark it visited or delete it | Visited toggle and Delete (with confirm) on the sheet | P1 |
 
@@ -102,7 +102,7 @@ Five screens behind three bottom tabs (Map, Inbox, Settings). This layout is a f
 | Screen | What's on it | Notes |
 | --- | --- | --- |
 | Map (home) | Full-screen map centred on you; radius circle; pins coloured by category; filter chips across the top; search bar for a city; "my location" button; pull-up list of places sorted by distance | Radius control proposal: preset chips 1 / 2 / 5 / 10 / 25 km, plus a custom value. Default 1 km |
-| Place sheet | Name, category, ★ rating, address, distance; one "View on Instagram" link button per reel; Directions; visited toggle; delete | Bottom sheet over the map, not a new page |
+| Place sheet | Name, category, ★ rating, address, distance; Google Maps and Instagram icon buttons; Directions; visited toggle; delete | Bottom sheet over the map, not a new page |
 | Needs Review inbox | List of unsure or failed reels with the reason; tap opens a review card: caption snippet, AI guesses + confidence, Google candidates, search box, Confirm / Discard | Badge count on the tab |
 | Share confirmation | Lightweight toast or mini-sheet shown by the share extension: "Saved, finding location…" | Never blocks you; the extraction runs on the server |
 | Settings | Sign in/out, bulk import (upload export JSON, see progress), default radius | Nothing else for MVP |
@@ -185,7 +185,7 @@ Prove the risky part first. Milestone 1 tests whether scraping and extraction wo
    - Exit gate: the scraper reads at least 15/20 reels and you're happy with the hit rate. If scraping fails, rethink before building anything else.
 2. **M1: Backend + skeleton app.** Supabase project, schema, auth, the edge-function pipeline and status queue. Expo dev build with sign-in and a paste-link screen.
    - Stories: A2, A4, B1–B5
-3. **M2: Map.** Map centred on you, 1 km radius, pins, place sheet with rating, "View on Instagram" and Directions.
+3. **M2: Map.** Map centred on you, 1 km radius, pins, place sheet with rating, Google Maps and Instagram icons, and Directions.
    - Stories: D1–D3, F1–F3
 4. **M3: Share sheet + inbox.** Share extension on iOS and Android, Needs Review inbox with badge, confirm / search / discard.
    - Stories: A1, C1–C4
