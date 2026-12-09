@@ -1,0 +1,77 @@
+# App (M1 skeleton)
+
+Expo SDK 58 + TypeScript + Expo Router in `app/`. Android only, built on EAS (project `@kiranlimtl/reelocate`, package `com.reelocate.app`).
+
+- `app/lib/supabase.ts`: Supabase client, session in AsyncStorage, token refresh only while foregrounded.
+- `app/app/_layout.tsx`: auth gate. No session shows `components/SignIn.tsx`, a session shows the tabs.
+- Tabs: Map (placeholder), Inbox (Paste link + reel list, pull to refresh), Settings (email + sign out).
+
+## Config
+
+`app/.env` (git-ignored, copy `app/.env.example`):
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://rpzmkdbrlitczhkyhunz.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=<legacy anon JWT>
+```
+
+Use the legacy `anon` JWT, not `sb_publishable_…` (see `docs/backend.md` on the edge gateway and new keys). Get it from the dashboard or `npx supabase projects api-keys --remote=rpzmkdbrlitczhkyhunz`.
+
+EAS builds don't read `.env`. The same two vars are EAS env vars (plain text, project scope) for the `development` and `preview` environments:
+
+```
+npx eas-cli env:create --name EXPO_PUBLIC_SUPABASE_URL --value <url> --environment development --environment preview --visibility plaintext --scope project
+npx eas-cli env:list --environment preview
+```
+
+## Supabase dashboard auth settings
+
+Authentication → Sign In / Providers → Email:
+- **Confirm email: off**, so sign-up signs in immediately.
+- **Minimum password length: 8**. The app checks this too, before calling Supabase.
+
+Set these in the dashboard, not with `supabase config push`. A push would overwrite hosted settings with local `config.toml` defaults.
+
+Checked 2026-12-05 with curl: sign-up with an 8+ character password returns an `access_token`, and a 7-character password returns `weak_password`.
+
+## Development build
+
+Rebuild only when a native dependency or `app.json` changes:
+
+```
+cd app
+npx eas-cli build -p android --profile development
+```
+
+Install the APK from the build page on the phone. Then, on the same Wi-Fi:
+
+```
+npx expo start --dev-client      # or --tunnel if the phone can't reach the PC
+```
+
+Open Reelocate on the phone and pick the server, or enter `http://<PC LAN IP>:8081`. Saving a file reloads the app.
+
+## Preview (standalone) APK
+
+```
+cd app
+npx eas-cli build -p android --profile preview
+```
+
+The JS is bundled in, so it needs no dev server. It installs alongside the dev build only if the package differs. Here both use `com.reelocate.app`, so installing one replaces the other.
+
+## Test accounts
+
+`test-b@reelocate.test` has the backend's 20 end-to-end reels (15 saved, 2 needs_review, 2 failed `no_place_found`, 1 failed `scrape_failed`). Its password was reset on 2026-12-05 through the admin API. Reset it again the same way if lost.
+
+## Verification (2026-12-05)
+
+On a real Android phone with the dev build:
+- Three tabs, and an edit appears on save without a rebuild.
+- Sign-in: create account, persist across force-close, sign out (and stays signed out), wrong password, existing email, 7-character password. All behave as specified.
+- Inbox as test-b shows the 20 reels with the statuses above. A new account shows an empty list.
+- Paste link: new reel (queued, then `saved` with its place after a pull), profile URL (invalid), variant of a saved reel (Already saved + status + place), empty clipboard (no request), airplane mode (try again).
+
+The list doesn't update by itself. Pull to refresh (design non-goal; polling while queued/processing is a later option).
+
+Preview APK (2026-12-09): EAS build `6cc2742d` (preview profile, 2026-12-07; no app source changes since) installed with `adb install -r` on an Android emulator (`sdk_gphone64_x86_64`), with no dev server running. Created a new account `preview-1209@reelocate.test`, put `https://www.instagram.com/reel/DfzWNtDJ0xz/` on the clipboard, and tapped Paste link. The reel showed `queued`. After one pull to refresh about 40 s later it showed `saved` with the place **Bao Er Cafe**. Instagram isn't installed on the emulator, so the link was copied from a text field instead of from the Instagram share sheet.
