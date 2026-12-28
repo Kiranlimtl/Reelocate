@@ -26,6 +26,12 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Reelocate uses your location to show places you saved nearby."
+        }
       ]
     ],
     "experiments": {
