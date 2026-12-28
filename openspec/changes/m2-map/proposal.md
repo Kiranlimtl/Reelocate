@@ -1,6 +1,6 @@
 # Proposal
 
-> Step 4 of 8. Depends on `m1-app-skeleton`. Proposal only; specs, design and tasks to be written when this step is next.
+> Step 4 of 8. Depends on `m1-app-skeleton`.
 
 ## Why
 
@@ -11,7 +11,7 @@ The map is the product: open the app and see what you saved within 1 km. After t
 - Map tab: full-screen map centred on the user's location, radius circle, a pin for every saved place within the radius.
 - Radius control, default 1 km, last choice remembered. Start with preset chips (1 / 2 / 5 / 10 / 25 km); the chips-vs-slider question is settled by using it.
 - City/area search that recentres the map with the same radius, and a "my location" button to return.
-- Place sheet (bottom sheet over the map): name, category, ★ rating, address, distance; two icon buttons: Google Maps (opens the place's Google Maps page, URL built from the stored Google place ID, no Places call) and Instagram (opens the most recent reel that saved the place); Directions button that opens Google Maps or Apple Maps.
+- Place sheet (bottom sheet over the map): name, category, ★ rating, address, distance; two icon buttons: Google Maps (opens the place's Google Maps page, URL built from the stored Google place ID, no Places call) and Instagram (opens the most recent reel that saved the place); Directions button that opens Google Maps (Apple Maps when iOS ships).
 - Empty states: nothing within radius → message with a "widen radius" button; location permission denied → start on city search.
 - Remove the temporary reel list from `m1-app-skeleton` if the map makes it redundant.
 
