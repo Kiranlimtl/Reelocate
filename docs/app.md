@@ -76,3 +76,14 @@ On a real Android phone with the dev build:
 The list doesn't update by itself. Pull to refresh (design non-goal; polling while queued/processing is a later option).
 
 Preview APK (2026-12-09): EAS build `6cc2742d` (preview profile, 2026-12-07; no app source changes since) installed with `adb install -r` on an Android emulator (`sdk_gphone64_x86_64`), with no dev server running. Created a new account `preview-1209@reelocate.test`, put `https://www.instagram.com/reel/DfzWNtDJ0xz/` on the clipboard, and tapped Paste link. The reel showed `queued`. After one pull to refresh about 40 s later it showed `saved` with the place **Bao Er Cafe**. Instagram isn't installed on the emulator, so the link was copied from a text field instead of from the Instagram share sheet.
+
+## Verification (2026-12-31): review inbox and place links
+
+On the Android emulator (API 36) in Expo Go 58, against the hosted backend, with a temporary account seeded with one reel of each kind (deleted afterwards). Not yet checked in a preview APK or on a real phone.
+
+- Badge: shows on the Map before the Inbox is opened, drops with each resolved reel, ignores reels still processing, keeps its number offline and disappears at zero.
+- Review card: one-tap confirm, offline confirm (error, candidate kept), search (real result, gibberish, nothing sent while typing), list reel with two candidates, discard with Cancel and confirm, back button.
+- Paste link: a discarded reel says so, and a new reel shows "Finding location…".
+- Place sheet: Instagram opens the newer of two reels that saved the place, Google Maps opens the exact place, and Directions goes to the right branch of a chain. Directions first sent coordinates, and Maps named another business at the same address. It now sends the name and address with the place ID.
+
+To run in Expo Go: `npx expo start --go --android`. If it hangs on "Downloading", run `adb reverse tcp:8081 tcp:8081` and open `exp://127.0.0.1:8081`.

@@ -10,15 +10,15 @@
 ## 2. Inbox list and badge
 
 - [x] 2.1 Add `app/lib/reels.ts` with the reason text and an assert self-check covering all four fail reasons and the unsure case. Verify that the self-check passes (`npx tsx app/lib/reels.ts`)
-- [ ] 2.2 Rework the Inbox list: unresolved reels only, "Finding location…" while queued or processing, reason text otherwise, confirmed place names, and an empty message. Handle `discarded` in the Paste link message. Verify on the phone as test-b that only the 2 `needs_review` and 3 `failed` reels show, and that pasting a new reel shows it as finding its location
-- [ ] 2.3 Add the tab badge (design decision 7). Verify on the phone: opening the app on the Map as test-b shows 5, a new account shows no badge, and returning to the app in airplane mode keeps the number
+- [x] 2.2 Rework the Inbox list: unresolved reels only, "Finding location…" while queued or processing, reason text otherwise, confirmed place names, and an empty message. Handle `discarded` in the Paste link message. Verify on the phone as test-b that only the 2 `needs_review` and 3 `failed` reels show, and that pasting a new reel shows it as finding its location
+- [x] 2.3 Add the tab badge (design decision 7). Verify on the phone: opening the app on the Map as test-b shows 5, a new account shows no badge, and returning to the app in airplane mode keeps the number
 
 ## 3. Review card
 
-- [ ] 3.1 Add `components/ReviewCard.tsx` with reason, caption snippet, Open in Instagram, and unresolved candidates with confidence and matches; one tap confirms. Verify on the phone: confirming a match for one `needs_review` reel removes it, drops the badge and puts a pin on the map; the back button closes the card; airplane mode shows an error and keeps the candidate
-- [ ] 3.2 Add search to each candidate and to reels with none, prefilled where there is a name. Verify on the phone: resolving the `scrape_failed` reel by search saves it with source `manual`, gibberish says no place was found, and nothing is requested while typing
-- [ ] 3.3 Add Discard with a confirmation dialog. Verify on the phone: Cancel changes nothing, confirming removes the reel and drops the badge, and pasting that reel again says it was discarded earlier
-- [ ] 3.4 Verify a list-style reel with two unresolved candidates and one saved place (seed one if needed): confirming one leaves the other on the card, and discarding then keeps both saved places on the map
+- [x] 3.1 Add `components/ReviewCard.tsx` with reason, caption snippet, Open in Instagram, and unresolved candidates with confidence and matches; one tap confirms. Verify on the phone: confirming a match for one `needs_review` reel removes it, drops the badge and puts a pin on the map; the back button closes the card; airplane mode shows an error and keeps the candidate
+- [x] 3.2 Add search to each candidate and to reels with none, prefilled where there is a name. Verify on the phone: resolving the `scrape_failed` reel by search saves it with source `manual`, gibberish says no place was found, and nothing is requested while typing
+- [x] 3.3 Add Discard with a confirmation dialog. Verify on the phone: Cancel changes nothing, confirming removes the reel and drops the badge, and pasting that reel again says it was discarded earlier
+- [x] 3.4 Verify a list-style reel with two unresolved candidates and one saved place (seed one if needed): confirming one leaves the other on the card, and discarding then keeps both saved places on the map
 
 ## 4. Release check and docs
 
