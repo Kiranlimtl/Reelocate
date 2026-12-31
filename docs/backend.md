@@ -208,7 +208,7 @@ Bring back a discarded reel (it is processed again from its stored caption):
 update public.reels set status = 'queued', fail_reason = null, fail_detail = null where id = '<reel id>';
 ```
 
-Checked 2026-12-31 on a local Postgres with PostGIS only: `confirm_place.sql` passes. Not yet deployed to the hosted project.
+Deployed and verified 2026-12-31 on the hosted project: `confirm_place.sql` passes, and with two temporary users (deleted afterwards) search, its 401 and 400 answers, confirm, discard and re-submitting a discarded URL behave as above. User B and an anonymous caller could not confirm or discard A's reel. `DfzWNtDJ0xz` now lands in `needs_review` instead of auto-saving: Google returns three Bao Er Cafe branches and the caption does not say which.
 
 ## Clean up test data
 
