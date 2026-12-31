@@ -21,7 +21,7 @@
 ## 4. Place sheet
 
 - [x] 4.1 Tapping a pin shows the sheet with name, category, ★ rating (hidden when null), address and formatted distance. A close button or a tap on the map dismisses it. Verify on a rated and an unrated place
-- [ ] 4.2 Google Maps, Instagram (most recent confirmed reel, queried on tap) and Directions buttons via `Linking.openURL`. Verify that each one opens the right place, reel or route on the phone, and check the "most recent reel" query against a place linked to two reels (test-b data or a seeded second link)
+- [x] 4.2 Google Maps, Instagram (most recent confirmed reel, queried on tap) and Directions buttons via `Linking.openURL`. Verify that each one opens the right place, reel or route on the phone, and check the "most recent reel" query against a place linked to two reels (test-b data or a seeded second link)
 
 ## 5. Release check and docs
 

@@ -30,7 +30,7 @@ See proposal.md for motivation and specs/ for behaviour. The app is Expo SDK 58 
 
 6. **Links with `Linking.openURL`, using universal URLs.** Android opens the app that claims each URL and falls back to the browser:
    - Google Maps: `https://www.google.com/maps/search/?api=1&query=<name>&query_place_id=<google_place_id>`
-   - Directions: `https://www.google.com/maps/dir/?api=1&destination=<lat>,<lng>&destination_place_id=<google_place_id>`
+   - Directions: `https://www.google.com/maps/dir/?api=1&destination=<name, address>&destination_place_id=<google_place_id>` (not coordinates: Maps then names another business at the same address)
    - Instagram: the reel's canonical `url`, fetched when the button is tapped with `reel_places` → `reels` (`place_id = selected.id`, `confirmed = true`), sorted by `reels.created_at` descending, limit 1. Running the query on tap keeps it out of the RPC and out of every map load.
 
 7. **Distance shown is `distance_m` from the RPC,** which measures from the current centre: user location or searched city. Format: under 1000 → `"640 m"`, otherwise `(m/1000).toFixed(1) + " km"`. This formatter and the region-delta maths are the only pure logic, kept in `app/lib/geo.ts` with an assert self-check.
