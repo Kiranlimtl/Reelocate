@@ -4,7 +4,8 @@ Expo SDK 58 + TypeScript + Expo Router in `app/`. Android only, built on EAS (pr
 
 - `app/lib/supabase.ts`: Supabase client, session in AsyncStorage, token refresh only while foregrounded.
 - `app/app/_layout.tsx`: auth gate. No session shows `components/SignIn.tsx`, a session shows the tabs.
-- Tabs: Map (placeholder), Inbox (Paste link + reel list, pull to refresh), Settings (email + sign out).
+- Tabs: Map, Inbox (Paste link + reels to review, pull to refresh), Settings (email + sign out).
+- Inbox: lists reels that are processing, need review or failed. The tab badge counts the last two. Tapping one opens `components/ReviewCard.tsx`: confirm a match, search for the place, or discard the reel. Needs the backend from "Review inbox" in `docs/backend.md`.
 
 ## Config
 

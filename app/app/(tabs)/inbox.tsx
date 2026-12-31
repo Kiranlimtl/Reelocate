@@ -1,33 +1,33 @@
 import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect } from 'expo-router';
 import { FunctionsHttpError } from '@supabase/supabase-js';
-import { useCallback, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import { Button, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
+import ReviewCard from '@/components/ReviewCard';
+import { BadgeContext, needsReview, OFFLINE, type Reel, statusText } from '@/lib/reels';
 import { supabase } from '@/lib/supabase';
 
-type Reel = {
-  id: string;
-  url: string;
-  status: string;
-  fail_reason: string | null;
-  created_at: string;
-  reel_places: { confirmed: boolean; places: { name: string } | null }[];
-};
-
 export default function InboxScreen() {
-  const [reels, setReels] = useState<Reel[]>([]);
+  const [reels, setReels] = useState<Reel[] | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const setBadge = useContext(BadgeContext);
   const [refreshing, setRefreshing] = useState(false);
   const [message, setMessage] = useState('');
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from('reels')
-      .select('id, url, status, fail_reason, created_at, reel_places(confirmed, places(name))')
+      .select(
+        'id, url, status, fail_reason, caption, created_at, reel_places(id, extracted_name, city, confidence, confirmed, matches, places(name))',
+      )
+      .not('status', 'in', '(saved,discarded)')
       .order('created_at', { ascending: false });
-    if (error) setMessage("Couldn't reach the server. Try again.");
-    else setReels(data as unknown as Reel[]);
-  }, []);
+    if (error) return setMessage(OFFLINE);
+    const list = data as unknown as Reel[];
+    setReels(list);
+    setBadge(list.filter(needsReview).length);
+  }, [setBadge]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
@@ -44,6 +44,8 @@ export default function InboxScreen() {
     load();
   }
 
+  const open = reels?.find((r) => r.id === openId && needsReview(r));
+
   return (
     <View style={styles.container}>
       <Button title="Paste link" onPress={paste} />
@@ -54,23 +56,22 @@ export default function InboxScreen() {
         </Pressable>
       )}
       <FlatList
-        data={reels}
+        data={reels ?? []}
         keyExtractor={(r) => r.id}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
-        ListEmptyComponent={<Text style={styles.empty}>No reels yet.</Text>}
+        ListEmptyComponent={reels ? <Text style={styles.empty}>Nothing to review.</Text> : undefined}
         renderItem={({ item }) => {
           const places = item.reel_places.filter((p) => p.confirmed && p.places).map((p) => p.places!.name);
           return (
-            <View style={styles.row}>
+            <Pressable style={styles.row} disabled={!needsReview(item)} onPress={() => setOpenId(item.id)}>
               <Text numberOfLines={1} style={styles.url}>{item.url}</Text>
-              <Text style={styles.status}>
-                {item.status}{item.fail_reason ? ` — ${item.fail_reason}` : ''}
-              </Text>
+              <Text style={styles.status}>{statusText(item)}</Text>
               {places.length > 0 && <Text>{places.join(', ')}</Text>}
-            </View>
+            </Pressable>
           );
         }}
       />
+      {open && <ReviewCard key={open.id} reel={open} onClose={() => setOpenId(null)} onChanged={load} />}
     </View>
   );
 }
@@ -80,13 +81,14 @@ async function submit(url: string): Promise<string> {
   const { data, error } = await supabase.functions.invoke('reels', { body: { url } });
   let body = data;
   if (error instanceof FunctionsHttpError) {
-    if (error.context.status >= 500) return "Couldn't reach the server. Try again.";
+    if (error.context.status >= 500) return OFFLINE;
     body = await error.context.json().catch(() => null);
   } else if (error) {
-    return "Couldn't reach the server. Try again.";
+    return OFFLINE;
   }
   if (body?.error === 'invalid_url') return "That's not an Instagram reel or post link.";
   if (body?.error === 'already_saved') {
+    if (body.status === 'discarded') return 'You discarded this reel earlier.';
     let names = '';
     if (body.place_ids?.length) {
       const { data: places } = await supabase.from('places').select('name').in('id', body.place_ids);
@@ -95,7 +97,7 @@ async function submit(url: string): Promise<string> {
     return `Already saved — ${body.status}${names ? ` — ${names}` : ''}`;
   }
   if (body?.reel_id) return 'Saved, finding location…';
-  return "Couldn't reach the server. Try again.";
+  return OFFLINE;
 }
 
 const styles = StyleSheet.create({

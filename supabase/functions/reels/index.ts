@@ -1,8 +1,10 @@
 // POST /reels {url} with a user JWT → queue a reel, then kick processing in the background.
+// POST /reels/search {query} with a user JWT → up to 5 Google places, in the shape of reel_places.matches (m3-review-inbox).
 // POST /reels/process with the service-role key → claim and process a batch (cron sweep). Design decision 3.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { canonicalise } from "../_shared/scrape.ts";
-import { processBatch, processReels, type ReelRow } from "../_shared/process.ts";
+import { searchPlaces } from "../_shared/places.ts";
+import { processBatch, processReels, type ReelRow, summary } from "../_shared/process.ts";
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 
@@ -12,16 +14,21 @@ const kick = () =>
 
 const json = (status: number, body: unknown) => Response.json(body, { status });
 
-async function submit(req: Request): Promise<Response> {
+// Client acting as the caller, so RLS enforces ownership on every query. Null without a valid user token.
+async function userClient(req: Request) {
   const auth = req.headers.get("Authorization") ?? "";
-  // Client acting as the caller, so RLS enforces ownership on every query.
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: auth } },
     auth: { persistSession: false },
   });
   const token = auth.replace(/^Bearer\s+/i, "");
   const { data: { user } } = token ? await db.auth.getUser(token) : { data: { user: null } };
-  if (!user) return json(401, { error: "unauthorized" });
+  return user ? db : null;
+}
+
+async function submit(req: Request): Promise<Response> {
+  const db = await userClient(req);
+  if (!db) return json(401, { error: "unauthorized" });
 
   const body = await req.json().catch(() => null);
   const url = typeof body?.url === "string" ? canonicalise(body.url) : null;
@@ -45,6 +52,19 @@ async function submit(req: Request): Promise<Response> {
   });
 }
 
+async function search(req: Request): Promise<Response> {
+  if (!await userClient(req)) return json(401, { error: "unauthorized" });
+  const body = await req.json().catch(() => null);
+  const query = typeof body?.query === "string" ? body.query.trim() : "";
+  if (!query || query.length > 200) return json(400, { error: "invalid_query" });
+  try {
+    return json(200, { results: (await searchPlaces(query)).map(summary) });
+  } catch (e) {
+    console.error("search:", e);
+    return json(502, { error: "search_failed" });
+  }
+}
+
 // Auth = can the caller's key run claim_reels? It's revoked from anon/authenticated, so only a service-level key
 // (legacy service_role JWT or sb_secret_…) gets through, whichever one cron stores. No key-string comparison.
 async function processRoute(req: Request): Promise<Response> {
@@ -63,6 +83,7 @@ Deno.serve(async (req) => {
   const path = new URL(req.url).pathname.replace(/\/+$/, "");
   try {
     if (req.method === "POST" && path.endsWith("/reels/process")) return await processRoute(req);
+    if (req.method === "POST" && path.endsWith("/reels/search")) return await search(req);
     if (req.method === "POST" && path.endsWith("/reels")) return await submit(req);
     return json(404, { error: "not_found" });
   } catch (e) {
