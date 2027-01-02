@@ -29,7 +29,7 @@ A place SHALL store the Google place ID, name, address, coordinates, category an
 - **THEN** the place is stored with an empty rating
 
 ### Requirement: Only confirmed links put a place on the map
-A reel-to-place link SHALL be marked confirmed when the candidate was auto-saved. Candidates that need review SHALL be stored unconfirmed with no place, and SHALL NOT create a place.
+A reel-to-place link SHALL be marked confirmed when the candidate was auto-saved or when the user picked the place while reviewing the reel. Candidates that need review SHALL be stored unconfirmed with no place, and SHALL NOT create a place until the user picks one.
 
 #### Scenario: Auto-saved candidate
 - **WHEN** a candidate is auto-saved
@@ -38,6 +38,10 @@ A reel-to-place link SHALL be marked confirmed when the candidate was auto-saved
 #### Scenario: Needs-review candidate
 - **WHEN** a candidate needs review
 - **THEN** an unconfirmed candidate row exists for the reel with no place, and no place is created for it
+
+#### Scenario: User picks the place
+- **WHEN** the user picks a Google place for a candidate that needs review
+- **THEN** the place exists for that user and a confirmed link from the reel to it exists
 
 ### Requirement: Users only see their own places
 The system SHALL let a user read, update and delete only places they own. Direct database access with a user's session SHALL NOT return or change another user's places.
