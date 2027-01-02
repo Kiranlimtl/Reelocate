@@ -25,6 +25,10 @@ npx eas-cli env:create --name EXPO_PUBLIC_SUPABASE_URL --value <url> --environme
 npx eas-cli env:list --environment preview
 ```
 
+### Google Maps key
+
+The map needs a Maps SDK for Android key, separate from the backend's Places key. In Google Cloud, restrict it to **Maps SDK for Android**, package `com.reelocate.app` and the EAS keystore's SHA-1 (`npx eas-cli credentials`). Store it as the EAS env var `GOOGLE_MAPS_ANDROID_KEY` for `development` and `preview`. `app.config.ts` passes it to the `react-native-maps` plugin. A blank grey map usually means the SHA-1 restriction is wrong.
+
 ## Supabase dashboard auth settings
 
 Authentication → Sign In / Providers → Email:
@@ -79,7 +83,7 @@ Preview APK (2026-12-09): EAS build `6cc2742d` (preview profile, 2026-12-07; no 
 
 ## Verification (2026-12-31): review inbox and place links
 
-On the Android emulator (API 36) in Expo Go 58, against the hosted backend, with a temporary account seeded with one reel of each kind (deleted afterwards). Not yet checked in a preview APK or on a real phone.
+On the Android emulator (API 36) in Expo Go 58, against the hosted backend, with a temporary account seeded with one reel of each kind (deleted afterwards). Not checked on a real phone.
 
 - Badge: shows on the Map before the Inbox is opened, drops with each resolved reel, ignores reels still processing, keeps its number offline and disappears at zero.
 - Review card: one-tap confirm, offline confirm (error, candidate kept), search (real result, gibberish, nothing sent while typing), list reel with two candidates, discard with Cancel and confirm, back button.
@@ -87,3 +91,7 @@ On the Android emulator (API 36) in Expo Go 58, against the hosted backend, with
 - Place sheet: Instagram opens the newer of two reels that saved the place, Google Maps opens the exact place, and Directions goes to the right branch of a chain. Directions first sent coordinates, and Maps named another business at the same address. It now sends the name and address with the place ID.
 
 To run in Expo Go: `npx expo start --go --android`. If it hangs on "Downloading", run `adb reverse tcp:8081 tcp:8081` and open `exp://127.0.0.1:8081`.
+
+Preview APK (2027-01-02): EAS build `04741383` (commit `6cfc64d`) on the same emulator, with no dev server. Sign-in, map, radius, city search and pins work. Confirming one reel, resolving one by search and discarding one took the badge from 4 to 1, and the pins appeared. Instagram, Google Maps and Directions each opened the right target.
+
+The build before it (`5220a20a`) crashed at launch: release builds are shrunk by R8, and AGP 9 dropped a constructor that WorkManager 2.9.1 (from `react-native-maps`) needs. `app.config.ts` sets `android.r8.strictFullModeForKeepRules=false` to fix it. Expo Go and development builds are not shrunk, so always open a preview APK after adding a native library.

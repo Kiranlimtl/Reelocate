@@ -25,4 +25,4 @@
 
 ## 5. Release check and docs
 
-- [ ] 5.1 Build a `preview` APK, install it and run the loop without the dev server: open the map, see nearby pins, change radius, search a city, tap a pin, and open each of the three links. Update `docs/app.md` with the Maps key setup (restrictions, SHA-1, EAS var) and the result of this check
+- [x] 5.1 Build a `preview` APK, install it and run the loop without the dev server: open the map, see nearby pins, change radius, search a city, tap a pin, and open each of the three links. Update `docs/app.md` with the Maps key setup (restrictions, SHA-1, EAS var) and the result of this check

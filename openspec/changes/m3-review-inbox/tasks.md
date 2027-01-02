@@ -22,4 +22,4 @@
 
 ## 4. Release check and docs
 
-- [ ] 4.1 Run `npx tsc --noEmit` and `npx expo lint` in `app/`. Build a `preview` APK, install it, and without the dev server confirm one reel, resolve one by search and discard one. Update `docs/app.md` with the Inbox behaviour and the result
+- [x] 4.1 Run `npx tsc --noEmit` and `npx expo lint` in `app/`. Build a `preview` APK, install it, and without the dev server confirm one reel, resolve one by search and discard one. Update `docs/app.md` with the Inbox behaviour and the result
