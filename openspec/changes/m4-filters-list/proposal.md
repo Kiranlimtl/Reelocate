@@ -1,6 +1,6 @@
 # Proposal
 
-> Step 7 of 8. Depends on `m2-map`; independent of the M3 steps. Proposal only; specs, design and tasks to be written when this step is next.
+> Step 7 of 8. Depends on `m2-map`; independent of the M3 steps.
 
 ## Why
 
@@ -8,10 +8,13 @@ Once there are more than a handful of pins, "what's near me" needs narrowing: by
 
 ## What Changes
 
-- Category chips across the top of the map (Food, Drinks/Café, Activities, Sights, Shopping, Other), multi-select; pins coloured by category.
-- Visited / want-to-go filter, default shows both.
-- Pull-up list of places in the radius, nearest first, with distance; respects the same filters.
+- Filter chips on the map: Want to go, Visited, and the six categories (Food, Drinks/Café, Activities, Sights, Shopping, Other). Several can be on at once; none on shows everything.
+- Pins coloured by category, with the same colour on the chip.
+- A bar at the bottom shows how many places are in range and opens a list, nearest first, with distance. It respects the same filters. Tapping a place opens it on the map.
 - Place sheet gains a Visited toggle and Delete (with confirm).
+- Deleting the only place of a saved reel also discards that reel, so that sharing it again, or the later bulk import, does not bring the place back.
+
+Not in this step: undoing a delete, remembering filters between app starts, and dragging the list open with a finger (it opens with a tap).
 
 ## Capabilities
 
@@ -20,11 +23,13 @@ Once there are more than a handful of pins, "what's near me" needs narrowing: by
 None.
 
 ### Modified Capabilities
-- `nearby-map`: adds category and visited filters and the distance-sorted list.
+- `nearby-map`: adds category and visited filters, category colours and the distance-sorted list.
 - `place-detail`: adds marking a place visited and deleting it.
-- `saved-places`: deleting a place and what happens to its attached reels.
+- `saved-places`: deleting a place and what happens to its reels.
+- `reel-intake`: a saved reel becomes discarded when its last place is deleted.
 
 ## Impact
 
-- App only, plus delete/update permissions already covered by row-level security.
-- Filtering is done on the client over the places already fetched for the radius — no new queries.
+- One small database migration: a `delete_place` function, so that the place and its reels change together. No Edge Function changes.
+- Filtering is done in the app over the places already fetched for the radius; no new queries.
+- No new app dependencies and no native changes.
