@@ -46,6 +46,10 @@ When a user submits a URL whose canonical form they already submitted, the syste
 - **WHEN** user B submits a reel URL that only user A has submitted
 - **THEN** a new reel is created for user B, and user B's response reveals nothing about user A's reel
 
+#### Scenario: Discarded reel submitted again
+- **WHEN** a user submits a reel URL they discarded
+- **THEN** the response is `already_saved` with status `discarded`, and the reel stays discarded and is not processed
+
 ### Requirement: A new submission is queued
 The system SHALL store an accepted, non-duplicate submission as a reel with status `queued` and SHALL respond with the reel id and status without waiting for extraction to finish.
 
@@ -54,7 +58,7 @@ The system SHALL store an accepted, non-duplicate submission as a reel with stat
 - **THEN** the response contains the new reel id and status `queued`, and arrives without waiting for scraping, the LLM or Places
 
 ### Requirement: Reel status lifecycle
-A reel's status SHALL be one of `queued`, `processing`, `saved`, `needs_review` or `failed`. It SHALL move from `queued` to `processing` when work starts, then to exactly one of `saved`, `needs_review` or `failed`. A `failed` reel SHALL carry a `fail_reason`.
+A reel's status SHALL be one of `queued`, `processing`, `saved`, `needs_review`, `failed` or `discarded`. It SHALL move from `queued` to `processing` when work starts, then to exactly one of `saved`, `needs_review` or `failed`. From `needs_review` or `failed`, the user SHALL be able to move it to `saved` by resolving it or to `discarded`. A `failed` reel SHALL carry a `fail_reason`.
 
 #### Scenario: Normal progression
 - **WHEN** a queued reel is processed
@@ -63,6 +67,14 @@ A reel's status SHALL be one of `queued`, `processing`, `saved`, `needs_review` 
 #### Scenario: Failure carries a reason
 - **WHEN** a reel ends at `failed`
 - **THEN** its `fail_reason` is set, for example `scrape_failed` or `no_place_found`
+
+#### Scenario: User resolves a reel
+- **WHEN** the user picks a place for the last unresolved candidate of a `needs_review` reel
+- **THEN** its status becomes `saved`
+
+#### Scenario: User discards a reel
+- **WHEN** the user discards a `failed` reel
+- **THEN** its status becomes `discarded`
 
 ### Requirement: Users only see their own reels
 The system SHALL let a user read only reels and reel-candidate rows they own. Direct database access with a user's session SHALL NOT return, change or delete another user's reels.
@@ -75,9 +87,8 @@ The system SHALL let a user read only reels and reel-candidate rows they own. Di
 - **WHEN** user B tries to update or delete one of user A's reels by id
 - **THEN** no row is changed
 
-
 ### Requirement: Reels can be submitted by pasting a link in the app
-The app SHALL offer a "Paste link" action that reads the phone's clipboard and submits its text as a reel URL for the signed-in user, then tells the user the outcome: queued, not a reel link, already saved (with status and place names), nothing to paste, or server unreachable. An empty clipboard SHALL NOT contact the server.
+The app SHALL offer a "Paste link" action that reads the phone's clipboard and submits its text as a reel URL for the signed-in user, then tells the user the outcome: queued, not a reel link, already saved (with status and place names), discarded earlier, nothing to paste, or server unreachable. An empty clipboard SHALL NOT contact the server.
 
 #### Scenario: Paste a new reel
 - **WHEN** a signed-in user copies a reel link they have not submitted and taps Paste link
@@ -99,16 +110,24 @@ The app SHALL offer a "Paste link" action that reads the phone's clipboard and s
 - **WHEN** the phone is offline and the user taps Paste link with a reel in the clipboard
 - **THEN** the app says it couldn't reach the server and to try again
 
+#### Scenario: Paste a discarded reel
+- **WHEN** the clipboard holds a reel the user discarded
+- **THEN** the app says they discarded this reel earlier, and no reel is added
+
 ### Requirement: Users can see their reels and status in the app
-The app SHALL list the signed-in user's reels, newest first. Each entry SHALL show the reel's link, its status (`queued`, `processing`, `saved`, `needs_review` or `failed`), the fail reason when failed, and the names of places confirmed for it. The list SHALL refresh when the user pulls it down and after a successful paste.
+The app SHALL list the signed-in user's unresolved reels, newest first: those in `queued` or `processing`, shown as still finding the location, and those in `needs_review` or `failed`, shown with their reason. Reels in `saved` or `discarded` SHALL NOT be listed. Each entry SHALL show the reel's link and the names of any places already confirmed for it. The list SHALL refresh when the Inbox comes into view, when the user pulls it down and after a successful paste.
 
 #### Scenario: Reel finishes processing
 - **WHEN** a pasted reel is saved by the backend and the user pulls the list to refresh
-- **THEN** the entry shows `saved` and the name of its place
+- **THEN** the entry leaves the list and its place is on the map
+
+#### Scenario: Reel still processing
+- **WHEN** a pasted reel is still `queued` or `processing`
+- **THEN** its entry says its location is being found
 
 #### Scenario: Failed reel
 - **WHEN** a reel failed with `no_place_found`
-- **THEN** its entry shows `failed` and the reason
+- **THEN** its entry shows "No place mentioned"
 
 #### Scenario: Only own reels
 - **WHEN** a user opens the list

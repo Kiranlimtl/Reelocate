@@ -221,7 +221,7 @@ export default function MapScreen() {
               title="Directions"
               onPress={() =>
                 Linking.openURL(
-                  `https://www.google.com/maps/dir/?api=1&destination=${selected.latitude},${selected.longitude}&destination_place_id=${selected.google_place_id}`,
+                  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([selected.name, selected.address].filter(Boolean).join(', '))}&destination_place_id=${selected.google_place_id}`,
                 )
               }
             />

@@ -21,7 +21,7 @@ const must = <T>({ data, error }: { data: T; error: any }): T => {
   if (error) throw new Error(`db: ${error.message}`);
   return data;
 };
-const summary = (g: GPlace) => ({ ...g, category: categoryFor(g.types) });
+export const summary = (g: GPlace) => ({ ...g, category: categoryFor(g.types) });
 
 async function setReel(db: SupabaseClient, id: string, fields: Record<string, unknown>) {
   must(await db.from("reels").update(fields).eq("id", id));

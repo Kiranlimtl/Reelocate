@@ -177,6 +177,39 @@ Differences from M0, all improvements: Super Gepuk now auto-saves to the Yishun 
 
 Key check: the values of `LLM_API_KEY` and `GOOGLE_PLACES_API_KEY` appear in no submit response, in nothing user B can read, and in no row of `reels`, `places` or `reel_places` (all 76 rows, both users, read with the service key).
 
+## Review inbox (`m3-review-inbox`)
+
+Deploy the migration first, then the function:
+
+```sh
+npx supabase db push --remote
+npx supabase functions deploy reels
+npx supabase db query --remote -f supabase/tests/confirm_place.sql   # self-check, rolls everything back
+```
+
+```sh
+# Search Google Places: 200 {"results":[…]} (up to 5, same shape as reel_places.matches)
+# 401 unauthorized, 400 invalid_query (blank or over 200 characters), 502 search_failed
+curl -s "$F/search" -H "Authorization: Bearer $TA" -H "Content-Type: application/json" -d '{"query":"Outback Haus, Singapore"}'
+
+# Confirm a place → the reel's new status. p_candidate_id is null for a reel with no candidates.
+# Refusals are HTTP 400 with code P0001: invalid_match, reel_not_reviewable, candidate_not_found.
+curl -s "$SB/rest/v1/rpc/confirm_place" -H "apikey: $ANON" -H "Authorization: Bearer $TA" -H "Content-Type: application/json" \
+  -d '{"p_reel_id":"<reel id>","p_candidate_id":"<reel_places id>","p_match":<one search result or stored match>}'
+
+# Discard
+curl -s -X PATCH "$SB/rest/v1/reels?id=eq.<reel id>&status=in.(needs_review,failed)" -H "apikey: $ANON" -H "Authorization: Bearer $TA" \
+  -H "Content-Type: application/json" -d '{"status":"discarded"}'
+```
+
+Bring back a discarded reel (it is processed again from its stored caption):
+
+```sql
+update public.reels set status = 'queued', fail_reason = null, fail_detail = null where id = '<reel id>';
+```
+
+Deployed and verified 2026-12-31 on the hosted project: `confirm_place.sql` passes, and with two temporary users (deleted afterwards) search, its 401 and 400 answers, confirm, discard and re-submitting a discarded URL behave as above. User B and an anonymous caller could not confirm or discard A's reel. `DfzWNtDJ0xz` now lands in `needs_review` instead of auto-saving: Google returns three Bao Er Cafe branches and the caption does not say which.
+
 ## Clean up test data
 
 ```sh
