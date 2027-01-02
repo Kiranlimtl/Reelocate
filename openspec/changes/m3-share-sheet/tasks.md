@@ -2,7 +2,7 @@
 
 ## 1. Setup
 
-- [ ] 1.1 Install `expo-share-intent` with `npx expo install` and add its plugin to `app.json` with `disableIOS`. Verify with a throwaway `npx expo prebuild -p android --no-install`: the manifest's main activity has a `SEND` filter for `text/*` and `singleTask`, and `npx tsc --noEmit` passes. Delete the generated `android/` and restore `package.json` scripts afterwards
+- [x] 1.1 Install `expo-share-intent` with `npx expo install` and add its plugin to `app.json` with `disableIOS`. Verify with a throwaway `npx expo prebuild -p android --no-install`: the manifest's main activity has a `SEND` filter for `text/*` and `singleTask`, and `npx tsc --noEmit` passes. Delete the generated `android/` and restore `package.json` scripts afterwards
 - [ ] 1.2 Build the development APK on EAS and install it on the emulator. Verify that the app opens and signs in through the dev server, and that Reelocate is offered for shared text
 
 ## 2. Share handling

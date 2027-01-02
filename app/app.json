@@ -32,6 +32,12 @@
         {
           "locationWhenInUsePermission": "Reelocate uses your location to show places you saved nearby."
         }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "disableIOS": true
+        }
       ]
     ],
     "experiments": {
