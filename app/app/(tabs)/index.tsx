@@ -7,6 +7,7 @@ import MapView, { Circle, Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 
 import { formatDistance, RADII_KM, regionFor } from '@/lib/geo';
 import { supabase } from '@/lib/supabase';
+import { useFocusReload } from '@/lib/useFocusReload';
 
 type Place = {
   id: string;
@@ -79,7 +80,7 @@ export default function MapScreen() {
     setMessage((m) => (m === OFFLINE ? '' : m)); // back online
   }, [centre, radiusKm]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusReload(load);
   // Android drops map shapes when the tab is re-shown, so remount the circle on focus.
   useFocusEffect(useCallback(() => setFocusCount((n) => n + 1), []));
 
