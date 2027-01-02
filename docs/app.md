@@ -95,3 +95,21 @@ To run in Expo Go: `npx expo start --go --android`. If it hangs on "Downloading"
 Preview APK (2027-01-02): EAS build `04741383` (commit `6cfc64d`) on the same emulator, with no dev server. Sign-in, map, radius, city search and pins work. Confirming one reel, resolving one by search and discarding one took the badge from 4 to 1, and the pins appeared. Instagram, Google Maps and Directions each opened the right target.
 
 The build before it (`5220a20a`) crashed at launch: release builds are shrunk by R8, and AGP 9 dropped a constructor that WorkManager 2.9.1 (from `react-native-maps`) needs. `app.config.ts` sets `android.r8.strictFullModeForKeepRules=false` to fix it. Expo Go and development builds are not shrunk, so always open a preview APK after adding a native library.
+
+## Share sheet (2027-01-02)
+
+Android only. `expo-share-intent` adds Reelocate to the share sheet for any shared text. `lib/useShare.ts` submits the link, shows the result as a toast and returns to the app the user shared from. Needs a development build or an APK, because Expo Go doesn't contain the library.
+
+`app.config.ts` changes two things in `MainActivity`: a share is forgotten when Android reopens the app from Recents or after ending its process, and leaving the app keeps it in the background instead of closing it. If a later Expo version changes the template, the build stops with "MainActivity has no …".
+
+Checked with preview build `bdbdcf9a` (commit `ffe8c29`) on the Android emulator (API 36), sharing over Chrome with `adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '<text>' -n com.reelocate.app/.MainActivity`, with a temporary account (deleted afterwards):
+
+- App closed: new reel, same reel again, link inside other text, YouTube link, text without a link, offline and then again online. Each shows its message and returns to Chrome in about 1 to 2 seconds.
+- App running: new, already saved and discarded reels, and a second share right after the first.
+- Signed out: the sign-in screen says the reel will be saved, and after sign-in the latest shared reel is saved and the app stays open.
+- Reopened from Recents and from the icon, including after Android ended the process: the app stays open and the reel exists once.
+- With the Inbox or the Map open, the shared reel's entry or pin is there on return, on the same tab.
+
+Two shares within a fraction of a second while the app is still starting keep only the first. The share sheet can't be used that fast.
+
+The project owner then tested the same build and reported it working (2027-01-02). Which device was used, whether the share came from the Instagram app, and the times were not noted.

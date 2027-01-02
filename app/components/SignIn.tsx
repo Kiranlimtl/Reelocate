@@ -10,7 +10,7 @@ const MESSAGES: Record<string, string> = {
   weak_password: 'Password must be at least 8 characters',
 };
 
-export default function SignIn() {
+export default function SignIn({ note }: { note?: string }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
@@ -30,6 +30,7 @@ export default function SignIn() {
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.title}>Reelocate</Text>
+      {!!note && <Text style={styles.note}>{note}</Text>}
       <TextInput style={styles.input} placeholder="Email" value={email} onChangeText={setEmail}
         autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
       <TextInput style={styles.input} placeholder="Password" value={password} onChangeText={setPassword}
@@ -47,6 +48,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', padding: 24, gap: 12 },
   title: { fontSize: 28, fontWeight: '600', textAlign: 'center', marginBottom: 12 },
   input: { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12, fontSize: 16 },
+  note: { backgroundColor: '#eef4ff', borderRadius: 8, padding: 12 },
   error: { color: '#c00' },
   buttons: { gap: 8, marginTop: 8 },
 });

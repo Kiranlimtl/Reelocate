@@ -1,12 +1,12 @@
 import * as Clipboard from 'expo-clipboard';
-import { useFocusEffect } from 'expo-router';
-import { FunctionsHttpError } from '@supabase/supabase-js';
 import { useCallback, useContext, useState } from 'react';
 import { Button, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import ReviewCard from '@/components/ReviewCard';
 import { BadgeContext, needsReview, OFFLINE, type Reel, statusText } from '@/lib/reels';
+import { submit } from '@/lib/submit';
 import { supabase } from '@/lib/supabase';
+import { useFocusReload } from '@/lib/useFocusReload';
 
 export default function InboxScreen() {
   const [reels, setReels] = useState<Reel[] | null>(null);
@@ -29,7 +29,7 @@ export default function InboxScreen() {
     setBadge(list.filter(needsReview).length);
   }, [setBadge]);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusReload(load);
 
   async function refresh() {
     setRefreshing(true);
@@ -74,30 +74,6 @@ export default function InboxScreen() {
       {open && <ReviewCard key={open.id} reel={open} onClose={() => setOpenId(null)} onChanged={load} />}
     </View>
   );
-}
-
-// Maps the reels function's answer to the message shown in the banner (design decision 6).
-async function submit(url: string): Promise<string> {
-  const { data, error } = await supabase.functions.invoke('reels', { body: { url } });
-  let body = data;
-  if (error instanceof FunctionsHttpError) {
-    if (error.context.status >= 500) return OFFLINE;
-    body = await error.context.json().catch(() => null);
-  } else if (error) {
-    return OFFLINE;
-  }
-  if (body?.error === 'invalid_url') return "That's not an Instagram reel or post link.";
-  if (body?.error === 'already_saved') {
-    if (body.status === 'discarded') return 'You discarded this reel earlier.';
-    let names = '';
-    if (body.place_ids?.length) {
-      const { data: places } = await supabase.from('places').select('name').in('id', body.place_ids);
-      names = (places ?? []).map((p) => p.name).join(', ');
-    }
-    return `Already saved — ${body.status}${names ? ` — ${names}` : ''}`;
-  }
-  if (body?.reel_id) return 'Saved, finding location…';
-  return OFFLINE;
 }
 
 const styles = StyleSheet.create({
