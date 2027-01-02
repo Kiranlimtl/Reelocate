@@ -112,4 +112,4 @@ Checked with preview build `bdbdcf9a` (commit `ffe8c29`) on the Android emulator
 
 Two shares within a fraction of a second while the app is still starting keep only the first. The share sheet can't be used that fast.
 
-Not checked yet: sharing from the Instagram app on a real phone.
+The project owner then tested the same build and reported it working (2027-01-02). Which device was used, whether the share came from the Instagram app, and the times were not noted.

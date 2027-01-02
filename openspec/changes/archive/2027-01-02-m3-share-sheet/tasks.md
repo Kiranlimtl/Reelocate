@@ -20,3 +20,4 @@
 
 - [x] 4.1 Run `npx tsc --noEmit`. Build a `preview` APK, open it on the emulator without a dev server, and repeat the new reel, already saved and signed-out cases
 - [ ] 4.2 On the real phone with the preview APK, share a reel from the Instagram app with Reelocate closed and again with it running. Verify that Reelocate is in the share sheet, the message appears, and the phone is back in Instagram. Note the time each takes, and record the results and the setup in `docs/app.md`
+  - Owner tested the build and reported it working (2027-01-02). Left open because the device, the Instagram app and the times were not confirmed
